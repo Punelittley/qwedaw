@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создать задачу — Freelance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="index2.html" class="logo"><img src="logo.svg" alt="f.flow" style="height:30px;"></a>
+            <button class="burger-btn" aria-label="Меню"><span></span><span></span><span></span></button>
+            <nav class="nav">
+                <a href="index2.html">Главная</a>
+                <a href="tasks.html">Задачи</a>
+                <a href="talents.html">Работодатели</a>
+                <a href="create-task.html" class="active">Создать задачу</a>
+                <a href="help.html">Помощь</a>
+                <a href="profile.html">Профиль</a>
+                <a href="admin.html" class="admin-link">Админ</a>
+                <a href="auth.html" class="btn-nav">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <section style="border-bottom:none; padding-top:40px;">
+        <div class="container" style="max-width:600px;">
+            <h1 class="section-title" style="margin-bottom:8px;">Создать задачу</h1>
+            <p style="color:var(--muted); margin-bottom:32px;">Опишите задачу для нашего сообщества профессионалов.</p>
+            <div id="authNotice"
+                style="display:none; background:#fef2f2; border:1px solid #fecaca; padding:16px; border-radius:8px; margin-bottom:24px; color:#991b1b;">
+                Чтобы создать задачу, <a href="auth.html"
+                    style="font-weight:600; color:#991b1b; text-decoration:underline;">войдите в аккаунт</a>.
+            </div>
+
+            <form class="card" id="createForm" onsubmit="createTask(event)">
+                <div class="form-group">
+                    <label class="form-label">Название задачи (макс. 10 симв.)</label>
+                    <input type="text" id="taskTitle" class="form-input" placeholder="Напр: Логотип" maxlength="10"
+                        required>
+                    <div class="char-count"><span id="titleCount">0</span>/10</div>
+                    <span id="titleError" class="error-text">Название обязательно</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Категория</label>
+                    <select id="taskCategory" class="form-input"
+                        style="border:1px solid var(--border); border-radius:8px; padding:10px;">
+                        <option value="Дизайн">Дизайн</option>
+                        <option value="Разработка">Разработка</option>
+                        <option value="Тексты">Тексты</option>
+                        <option value="Маркетинг">Маркетинг</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Описание (макс. 30 симв.)</label>
+                    <textarea id="taskDesc" class="form-input" rows="3" placeholder="Кратко опишите задачу"
+                        maxlength="30" required
+                        style="border:1px solid var(--border); border-radius:8px; padding:10px;"></textarea>
+                    <div class="char-count"><span id="descCount">0</span>/30</div>
+                    <span id="descError" class="error-text">Описание обязательно</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Бюджет (₽) — от 500 до 100 000</label>
+                    <input type="number" id="taskPrice" class="form-input" placeholder="Сумма" min="500" max="100000"
+                        required style="border:1px solid var(--border); border-radius:8px; padding:10px;">
+                    <span id="priceError" class="error-text">Бюджет от 500 до 100 000 ₽</span>
+                </div>
+
+                <button type="submit" class="btn" style="width:100%; padding:14px; margin-top:10px;">Опубликовать
+                    задачу</button>
+            </form>
+
+            <div style="background:#fafafa; border-left:4px solid #000; padding:24px; margin-top:32px; border-radius:0 12px 12px 0;">
+                <h3 style="font-size:1rem; font-weight:700; margin-bottom:12px;">Руководство для заказчика</h3>
+                <p style="font-size:0.85rem; color:var(--muted); line-height:1.8; margin-bottom:8px;">
+                    Как заказчик, вы можете размещать проекты, выбирать исполнителей и контролировать выполнение задач. Вот что важно знать:
+                </p>
+                <ul style="font-size:0.85rem; color:var(--muted); line-height:1.9; padding-left:18px; margin:0;">
+                    <li>Чётко формулируйте техническое задание — это ускорит поиск подходящего исполнителя</li>
+                    <li>Указывайте реальный бюджет и сроки — это привлечёт профессионалов</li>
+                    <li>Изучайте портфолио и отзывы исполнителей перед выбором</li>
+                    <li>Используйте безопасную сделку — деньги переводятся только после принятия работы</li>
+                    <li>Общайтесь с исполнителем через встроенные сообщения платформы</li>
+                    <li>При возникновении проблем обращайтесь в поддержку — мы поможем решить спор</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">Freelance</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Присоединяйтесь к настоящим профессионалам</p>
+                </div>
+                <div>
+                    <div class="footer-heading">Платформа</div>
+                    <a href="tasks.html" class="footer-link">Все задачи</a>
+                    <a href="talents.html" class="footer-link">Работодатели</a>
+                    <a href="create-task.html" class="footer-link">Создать задачу</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Поддержка</div>
+                    <a href="help.html" class="footer-link">Центр помощи</a>
+                    <a href="help.html" class="footer-link">Правила сервиса</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Контакты</div>
+                    <a href="#" class="footer-link">Freelanceeee@gmail.com</a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script>
+        var user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!user) {
+            document.getElementById('authNotice').style.display = 'block';
+            document.getElementById('createForm').querySelectorAll('input, textarea, select, button').forEach(function (el) { el.disabled = true; });
+        }
+
+        document.getElementById('taskTitle').addEventListener('input', function () { document.getElementById('titleCount').textContent = this.value.length; });
+        document.getElementById('taskDesc').addEventListener('input', function () { document.getElementById('descCount').textContent = this.value.length; });
+
+        function createTask(e) {
+            e.preventDefault();
+            var title = document.getElementById('taskTitle').value.trim();
+            var desc = document.getElementById('taskDesc').value.trim();
+            var price = Number(document.getElementById('taskPrice').value);
+            var category = document.getElementById('taskCategory').value;
+            var valid = true;
+
+            if (!title) { document.getElementById('titleError').style.display = 'block'; valid = false; } else { document.getElementById('titleError').style.display = 'none'; }
+            if (!desc) { document.getElementById('descError').style.display = 'block'; valid = false; } else { document.getElementById('descError').style.display = 'none'; }
+            if (price < 500 || price > 100000) { document.getElementById('priceError').style.display = 'block'; valid = false; } else { document.getElementById('priceError').style.display = 'none'; }
+            if (!valid) return;
+
+            fetch('/api/jobs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: title, desc: desc, fullDesc: desc, price: price, category: category, tags: [category], employer: user.name, deadline: '7 дней' })
+            }).then(r => r.json()).then(function (data) {
+                if (data.success) { alert('Задача создана!'); window.location.href = 'tasks.html'; }
+            });
+        }
+    </script>
+</body>
+
+</html>

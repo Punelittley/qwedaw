@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задачи — Freelance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .task-card-footer {
+            display: flex !important;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="index2.html" class="logo"><img src="logo.svg" alt="Freelance" style="height:30px;"></a>
+            <button class="burger-btn" aria-label="Меню"><span></span><span></span><span></span></button>
+            <nav class="nav">
+                <a href="index2.html">Главная</a>
+                <a href="tasks.html" class="active">Задачи</a>
+                <a href="talents.html">Работодатели</a>
+                <a href="create-task.html">Создать задачу</a>
+                <a href="help.html">Помощь</a>
+                <a href="profile.html">Профиль</a>
+                <a href="admin.html" class="admin-link">Админ</a>
+                <a href="auth.html" class="btn-nav">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <section style="border-bottom:none; padding-top:40px;">
+        <div class="container">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:32px; flex-wrap:wrap; gap:16px;">
+                <div>
+                    <h1 class="section-title" style="margin-bottom:8px;">Доступные задачи</h1>
+                    <p id="taskCount" style="color:var(--muted);">Загрузка...</p>
+                </div>
+                <div class="filter-bar">
+                    <select id="catFilter">
+                        <option value="">Все категории</option>
+                        <option value="Дизайн">Дизайн</option>
+                        <option value="Разработка">Разработка</option>
+                        <option value="Тексты">Тексты</option>
+                        <option value="Маркетинг">Маркетинг</option>
+                    </select>
+                </div>
+            </div>
+            <div id="taskList" class="task-cards-grid"></div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">Freelance</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Присоединяйтесь к настоящим профессионалам</p>
+                </div>
+                <div>
+                    <div class="footer-heading">Платформа</div>
+                    <a href="tasks.html" class="footer-link">Все задачи</a>
+                    <a href="talents.html" class="footer-link">Работодатели</a>
+                    <a href="create-task.html" class="footer-link">Создать задачу</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Поддержка</div>
+                    <a href="help.html" class="footer-link">Центр помощи</a>
+                    <a href="help.html" class="footer-link">Правила сервиса</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Контакты</div>
+                    <a href="#" class="footer-link">Freelanceeee@gmail.com</a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script>
+        var allTasks = [];
+
+        fetch('/api/jobs').then(r => r.json()).then(function(tasks) {
+            allTasks = tasks;
+            renderTasks(allTasks);
+        });
+
+        document.getElementById('catFilter').addEventListener('change', function() {
+            var cat = this.value;
+            renderTasks(cat ? allTasks.filter(t => t.category === cat) : allTasks);
+        });
+
+        function renderTasks(tasks) {
+            document.getElementById('taskCount').textContent = tasks.length + ' задач';
+            document.getElementById('taskList').innerHTML = tasks.map(function(t) {
+                return '<div class="task-card-block">' +
+                    '<div class="task-card-header">' +
+                        '<span class="job-cat">' + t.category + '</span>' +
+                        '<span class="task-card-employer">' + (t.employer || '—') + '</span>' +
+                    '</div>' +
+                    '<a href="task_info.html?id=' + t.id + '" class="job-name">' + t.title + '</a>' +
+                    '<p class="job-desc">' + t.desc + '</p>' +
+                    '<div class="task-card-meta">' +
+                        '<span>' + (t.deadline || '—') + '</span>' +
+                        '<span>' + (t.responses || 0) + ' откликов</span>' +
+                    '</div>' +
+                    '<div style="margin-top:12px;">' + (t.tags || []).map(function(tag) { return '<span class="tag">' + tag + '</span>'; }).join('') + '</div>' +
+                    '<div class="task-card-footer">' +
+                        '<span class="job-price">' + Number(t.price).toLocaleString('ru') + ' ₽</span>' +
+                        '<a href="task_info.html?id=' + t.id + '" class="btn btn-sm">Подробнее</a>' +
+                    '</div>' +
+                '</div>';
+            }).reverse().join('');
+        }
+    </script>
+</body>
+</html>

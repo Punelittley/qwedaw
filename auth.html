@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация — Freelance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="index2.html" class="logo"><img src="logo.svg" alt="Freelance" style="height:30px;"></a>
+            <button class="burger-btn" aria-label="Меню"><span></span><span></span><span></span></button>
+            <nav class="nav">
+                <a href="index2.html">Главная</a>
+                <a href="tasks.html">Задачи</a>
+                <a href="talents.html">Работодатели</a>
+                <a href="create-task.html">Создать задачу</a>
+                <a href="help.html">Помощь</a>
+                <a href="profile.html">Профиль</a>
+                <a href="admin.html" class="admin-link">Админ</a>
+                <a href="auth.html" class="btn-nav active">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="auth-wrapper">
+        <div class="auth-card">
+            <div id="loginForm" class="auth-form active">
+                <h1 class="auth-title">С возвращением</h1>
+                <p class="auth-subtitle">Войдите в свой аккаунт Freelance</p>
+                <form id="formLogin" onsubmit="return validateLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="loginEmail" class="auth-input" placeholder="email@gmail.com" maxlength="20" required>
+                        <div id="loginEmailError" class="error-msg">Email должен содержать @ и заканчиваться на @gmail.com, @mail.com и т.д.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" id="loginPass" class="auth-input" placeholder="••••••••" required>
+                        <div id="loginPassError" class="error-msg">Пароль должен быть не менее 8 символов</div>
+                    </div>
+                    <button type="submit" class="auth-btn">Войти</button>
+                </form>
+                <div class="auth-footer">Нет аккаунта?<span class="toggle-link" onclick="toggleForm('register')">Создать профиль</span></div>
+            </div>
+
+            <div id="registerForm" class="auth-form">
+                <h1 class="auth-title">Регистрация</h1>
+                <p class="auth-subtitle">Станьте частью сообщества профессионалов</p>
+                <form id="formReg" onsubmit="return validateReg(event)">
+                    <div class="form-group">
+                        <label class="form-label">Полное имя</label>
+                        <input type="text" id="regName" class="auth-input" placeholder="Иван Иванов" maxlength="13" required>
+                        <div class="char-count"><span id="nameCount">0</span>/13</div>
+                        <div id="regNameError" class="error-msg">Макс. 13 символов, только рус/англ буквы, цифры и пробел</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="regEmail" class="auth-input" placeholder="email@gmail.com" maxlength="20" required>
+                        <div id="regEmailError" class="error-msg">Email должен содержать @ и быть на домене: @gmail.com, @mail.com, @yandex.ru, @mail.ru</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Телефон</label>
+                        <input type="tel" id="regPhone" class="auth-input" placeholder="89001234567" maxlength="11" required>
+                        <div id="regPhoneError" class="error-msg">Введите ровно 11 цифр (только цифры)</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Я хочу</label>
+                        <div class="role-selection">
+                            <div class="role-option"><input type="radio" name="role" id="role1" value="freelancer" checked><label for="role1" class="role-label">Работать</label></div>
+                            <div class="role-option"><input type="radio" name="role" id="role2" value="employer"><label for="role2" class="role-label">Нанимать</label></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" id="regPass" class="auth-input" placeholder="••••••••" required>
+                        <div id="regPassError" class="error-msg">Минимум 8 символов</div>
+                    </div>
+                    <button type="submit" class="auth-btn">Создать аккаунт</button>
+                </form>
+                <div class="auth-footer">Уже есть профиль?<span class="toggle-link" onclick="toggleForm('login')">Войти</span></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">Freelance</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Присоединяйтесь к настоящим профессионалам</p>
+                </div>
+                <div>
+                    <div class="footer-heading">Платформа</div>
+                    <a href="tasks.html" class="footer-link">Все задачи</a>
+                    <a href="talents.html" class="footer-link">Работодатели</a>
+                    <a href="create-task.html" class="footer-link">Создать задачу</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Поддержка</div>
+                    <a href="help.html" class="footer-link">Центр помощи</a>
+                    <a href="help.html" class="footer-link">Правила сервиса</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Контакты</div>
+                    <a href="#" class="footer-link">Freelanceeee@gmail.com</a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script>
+        var EMAIL_REGEX = /^[a-zA-Z0-9._-]+@(gmail\.com|mail\.com|yandex\.ru|mail\.ru|yahoo\.com)$/;
+        var NAME_REGEX = /^[a-zA-Zа-яА-ЯёЁ0-9 ]+$/;
+        var PHONE_REGEX = /^\d{11}$/;
+
+        document.getElementById('regName').addEventListener('input', function() { document.getElementById('nameCount').textContent = this.value.length; });
+
+        document.getElementById('regPhone').addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+            if (this.value.length > 11) this.value = this.value.slice(0, 11);
+        });
+
+        function toggleForm(type) {
+            document.querySelectorAll('.auth-form').forEach(function(f) { f.classList.remove('active'); });
+            document.getElementById(type + 'Form').classList.add('active');
+        }
+
+        function validateEmail(email) {
+            if (!email.includes('@')) return false;
+            return email.length <= 20 && EMAIL_REGEX.test(email);
+        }
+
+        function validateLogin(e) {
+            e.preventDefault();
+            var email = document.getElementById('loginEmail').value.trim();
+            var pass = document.getElementById('loginPass').value;
+            var valid = true;
+
+            if (!validateEmail(email)) { document.getElementById('loginEmailError').style.display = 'block'; valid = false; } else { document.getElementById('loginEmailError').style.display = 'none'; }
+            if (pass.length < 8) { document.getElementById('loginPassError').style.display = 'block'; valid = false; } else { document.getElementById('loginPassError').style.display = 'none'; }
+            if (!valid) return false;
+
+            fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, password: pass })
+            }).then(r => r.json()).then(function(data) {
+                if (data.success) {
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    window.location.href = data.user.role === 'admin' ? 'admin.html' : 'profile.html';
+                } else {
+                    alert(data.error || 'Ошибка входа');
+                }
+            }).catch(function() { alert('Ошибка сервера'); });
+        }
+
+        function validateReg(e) {
+            e.preventDefault();
+            var name = document.getElementById('regName').value.trim();
+            var email = document.getElementById('regEmail').value.trim();
+            var pass = document.getElementById('regPass').value;
+            var phone = document.getElementById('regPhone').value;
+            var role = document.querySelector('input[name="role"]:checked').value;
+            var valid = true;
+
+            if (!name || name.length > 13 || !NAME_REGEX.test(name)) { document.getElementById('regNameError').style.display = 'block'; valid = false; } else { document.getElementById('regNameError').style.display = 'none'; }
+            if (!validateEmail(email)) { document.getElementById('regEmailError').style.display = 'block'; valid = false; } else { document.getElementById('regEmailError').style.display = 'none'; }
+            if (!PHONE_REGEX.test(phone)) { document.getElementById('regPhoneError').style.display = 'block'; valid = false; } else { document.getElementById('regPhoneError').style.display = 'none'; }
+            if (pass.length < 8) { document.getElementById('regPassError').style.display = 'block'; valid = false; } else { document.getElementById('regPassError').style.display = 'none'; }
+            if (!valid) return false;
+
+            fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name, email: email, password: pass, phone: phone, role: role })
+            }).then(r => r.json()).then(function(data) {
+                if (data.success) {
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    alert('Регистрация успешна!');
+                    window.location.href = 'profile.html';
+                } else {
+                    alert(data.error || 'Ошибка регистрации');
+                }
+            }).catch(function() { alert('Ошибка сервера'); });
+        }
+    </script>
+</body>
+</html>

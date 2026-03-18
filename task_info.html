@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача — Freelance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="index2.html" class="logo"><img src="logo.svg" alt="Freelance" style="height:30px;"></a>
+            <button class="burger-btn" aria-label="Меню"><span></span><span></span><span></span></button>
+            <nav class="nav">
+                <a href="index2.html">Главная</a>
+                <a href="tasks.html">Задачи</a>
+                <a href="talents.html">Работодатели</a>
+                <a href="create-task.html">Создать задачу</a>
+                <a href="help.html">Помощь</a>
+                <a href="profile.html">Профиль</a>
+                <a href="admin.html" class="admin-link">Админ</a>
+                <a href="auth.html" class="btn-nav">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <section style="border-bottom:none; padding-top:40px;">
+        <div class="container">
+            <a href="tasks.html" style="font-size:0.85rem; color:var(--muted); display:inline-block; margin-bottom:24px;">← Назад к задачам</a>
+            <div class="task-detail" id="taskDetail">Загрузка...</div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">Freelance</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Присоединяйтесь к настоящим профессионалам</p>
+
+                </div>
+                <div>
+                    <div class="footer-heading">Платформа</div>
+                    <a href="tasks.html" class="footer-link">Все задачи</a>
+                    <a href="talents.html" class="footer-link">Работодатели</a>
+                    <a href="create-task.html" class="footer-link">Создать задачу</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Поддержка</div>
+                    <a href="help.html" class="footer-link">Центр помощи</a>
+                    <a href="help.html" class="footer-link">Правила сервиса</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Контакты</div>
+                    <a href="#" class="footer-link">Freelanceeee@gmail.com</a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        var taskId = parseInt(params.get('id')) || 1;
+        var user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        fetch('/api/jobs').then(r => r.json()).then(function(jobs) {
+            var task = jobs.find(function(t) { return t.id === taskId; }) || jobs[0];
+            if (!task) { document.getElementById('taskDetail').innerHTML = '<p>Задача не найдена</p>'; return; }
+            document.title = task.title + ' Freelance';
+
+            var applyBtnHtml = '';
+            if (!user) {
+                applyBtnHtml = '<a href="auth.html" class="btn" style="padding:14px 40px; font-size:1rem;">Войдите, чтобы откликнуться</a>';
+            } else {
+                applyBtnHtml = '<button id="applyBtn" class="btn" style="padding:14px 40px; font-size:1rem;" onclick="applyTask(' + task.id + ', \'' + task.title.replace(/'/g, "\\'") + '\')">Откликнуться на задачу</button>';
+            }
+
+            document.getElementById('taskDetail').innerHTML =
+                '<span class="job-cat">' + task.category + '</span>' +
+                '<h1 style="font-size:2rem; font-weight:700; letter-spacing:-1.5px; margin-bottom:16px;">' + task.title + '</h1>' +
+                '<div class="task-meta">' +
+                    '<div class="task-meta-item"><strong>Бюджет:</strong> ' + Number(task.price).toLocaleString('ru') + ' ₽</div>' +
+                    '<div class="task-meta-item"><strong>Срок:</strong> ' + (task.deadline || '—') + '</div>' +
+                    '<div class="task-meta-item"><strong>Заказчик:</strong> ' + (task.employer || '—') + '</div>' +
+                    '<div class="task-meta-item"><strong>Откликов:</strong> ' + (task.responses || 0) + '</div>' +
+                '</div>' +
+                '<div style="margin-bottom:24px;">' + (task.tags || []).map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('') + '</div>' +
+                '<div class="card" style="margin-bottom:24px;"><h3 style="font-size:1rem; font-weight:600; margin-bottom:12px;">Подробное описание</h3><p style="color:var(--muted); font-size:0.95rem; line-height:1.8;">' + (task.fullDesc || task.desc) + '</p></div>' +
+                applyBtnHtml;
+
+            if (user) {
+                fetch('/api/applications?userId=' + user.id).then(r => r.json()).then(function(apps) {
+                    if (apps.find(a => a.jobId === task.id)) {
+                        var btn = document.getElementById('applyBtn');
+                        if (btn) { btn.textContent = 'Отклик отправлен'; btn.disabled = true; }
+                    }
+                });
+            }
+        });
+
+        function applyTask(jobId, jobTitle) {
+            var user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (!user) { window.location.href = 'auth.html'; return; }
+            fetch('/api/applications', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user.id, jobId: jobId, jobTitle: jobTitle })
+            }).then(r => r.json()).then(function(data) {
+                if (data.success) {
+                    var btn = document.getElementById('applyBtn');
+                    btn.textContent = 'Отклик отправлен';
+                    btn.disabled = true;
+                    alert('Вы успешно откликнулись!');
+                } else {
+                    alert(data.error || 'Ошибка');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

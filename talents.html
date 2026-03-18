@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Работодатели — Freelance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="index2.html" class="logo"><img src="logo.svg" alt="Freelance" style="height:30px;"></a>
+            <button class="burger-btn" aria-label="Меню"><span></span><span></span><span></span></button>
+            <nav class="nav">
+                <a href="index2.html">Главная</a>
+                <a href="tasks.html">Задачи</a>
+                <a href="talents.html" class="active">Работодатели</a>
+                <a href="create-task.html">Создать задачу</a>
+                <a href="help.html">Помощь</a>
+                <a href="profile.html">Профиль</a>
+                <a href="admin.html" class="admin-link">Админ</a>
+                <a href="auth.html" class="btn-nav">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <section style="border-bottom:none; padding-top:40px;">
+        <div class="container">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:40px; flex-wrap:wrap; gap:16px;">
+                <div>
+                    <h1 class="section-title" style="margin-bottom:8px;">Работодатели</h1>
+                    <p style="color:var(--muted);">Компании, которые доверяют нашему сообществу</p>
+                </div>
+                <select id="sortSelect" class="form-input" style="width:auto; padding:8px 12px; border:1px solid var(--border); border-radius:8px; cursor:pointer;">
+                    <option value="rating">По рейтингу</option>
+                    <option value="name">По названию</option>
+                </select>
+            </div>
+            <div id="talentsGrid" class="talents-grid"></div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">Freelance</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Присоединяйтесь к настоящим профессионалам</p>
+                </div>
+                <div>
+                    <div class="footer-heading">Платформа</div>
+                    <a href="tasks.html" class="footer-link">Все задачи</a>
+                    <a href="talents.html" class="footer-link">Работодатели</a>
+                    <a href="create-task.html" class="footer-link">Создать задачу</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Поддержка</div>
+                    <a href="help.html" class="footer-link">Центр помощи</a>
+                    <a href="help.html" class="footer-link">Правила сервиса</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Контакты</div>
+                    <a href="#" class="footer-link">Freelanceeee@gmail.com</a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script>
+        var employerImages = {
+            'MetaLab': 'meta.png',
+            'Vercel': 'verc.png',
+            'Яндекс': 'yand.png',
+            'Студия Лебедева': 'leb.jpg'
+        };
+
+        fetch('/api/employers').then(r => r.json()).then(function(employers) {
+            employers = employers.filter(function(e) {
+                return e.name !== 'Тинькофф' && e.name !== 'Aviasales';
+            });
+
+            function renderStars(rating) {
+                var full = Math.floor(rating); var s = '';
+                for (var i = 0; i < 5; i++) s += i < full ? '★' : '☆';
+                return s;
+            }
+            function renderEmployers(list) {
+                document.getElementById('talentsGrid').innerHTML = list.map(function(e, idx) {
+                    var imgFile = employerImages[e.name];
+                    var avatarContent = imgFile
+                        ? '<img src="' + imgFile + '" alt="' + e.name + '" onerror="this.parentElement.innerHTML=\'' + e.name.charAt(0) + '\'; this.parentElement.style.background=\'' + e.color + '\';">'
+                        : e.name.charAt(0);
+                    var avatarStyle = imgFile ? 'background:transparent;' : 'background:' + e.color + ';';
+                    var extraClass = idx === 0 ? ' talent-card-shifted' : '';
+                    return '<div class="talent-card' + extraClass + '">' +
+                        '<div class="talent-avatar-lg" style="' + avatarStyle + '">' + avatarContent + '</div>' +
+                        '<div class="talent-name">' + e.name + '</div>' +
+                        '<div class="talent-role">' + e.role + '</div>' +
+                        '<div class="talent-rating"><span class="talent-stars">' + renderStars(e.rating) + '</span><span class="talent-score">' + e.rating.toFixed(1) + '</span></div>' +
+                        '<p class="talent-desc">' + e.desc + '</p>' +
+                        '<div class="talent-tags">' + e.tags.map(function(t) { return '<span class="talent-tag">' + t + '</span>'; }).join('') + '</div>' +
+                        '<span style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:12px;">' + e.tasks + ' активных задач</span>' +
+                        '<a href="tasks.html" class="talent-link">Смотреть задачи →</a>' +
+                    '</div>';
+                }).join('');
+            }
+
+            document.getElementById('sortSelect').addEventListener('change', function() {
+                var sorted = employers.slice();
+                if (this.value === 'rating') sorted.sort(function(a, b) { return b.rating - a.rating; });
+                else sorted.sort(function(a, b) { return a.name.localeCompare(b.name); });
+                renderEmployers(sorted);
+            });
+
+            employers.sort(function(a, b) { return b.rating - a.rating; });
+            renderEmployers(employers);
+        });
+    </script>
+</body>
+</html>

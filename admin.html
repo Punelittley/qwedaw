@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель — Freelance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="index2.html" class="logo"><img src="logo.svg" alt="Freelance" style="height:30px;"></a>
+            <button class="burger-btn" aria-label="Меню"><span></span><span></span><span></span></button>
+            <nav class="nav">
+                <a href="index2.html">Главная</a>
+                <a href="tasks.html">Задачи</a>
+                <a href="talents.html">Работодатели</a>
+                <a href="create-task.html">Создать задачу</a>
+                <a href="help.html">Помощь</a>
+                <a href="profile.html">Профиль</a>
+                <a href="admin.html" class="admin-link active">Админ</a>
+                <a href="auth.html" class="btn-nav">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <section style="border-bottom:none; padding-top:40px;">
+        <div class="container">
+            <h1 class="section-title">Обзор системы</h1>
+            <div class="stat-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="stat-card"><div class="stat-label">Всего пользователей</div><div class="stat-value" id="statUsers">—</div></div>
+                <div class="stat-card"><div class="stat-label">Активных задач</div><div class="stat-value" id="statJobs">—</div></div>
+                <div class="stat-card"><div class="stat-label">Всего откликов</div><div class="stat-value" id="statApps">—</div></div>
+                <div class="stat-card"><div class="stat-label">Общий бюджет</div><div class="stat-value" id="statBudget">—</div></div>
+            </div>
+
+            <h3 style="margin-bottom:16px; font-size:1.1rem;">Последние действия</h3>
+            <div id="auditLog" style="margin-bottom:32px; border:1px solid var(--border); border-radius:12px; padding:16px; max-height:200px; overflow-y:auto;">
+                <p style="color:var(--muted); font-size:0.85rem;" id="auditContent">Загрузка...</p>
+            </div>
+
+            <h3 style="margin-bottom:16px; font-size:1.1rem;">Управление пользователями</h3>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr><th>ID</th><th>Имя</th><th>Email</th><th>Роль</th><th>Действия</th></tr></thead>
+                    <tbody id="usersTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">Freelance</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Присоединяйтесь к настоящим профессионалам</p>
+                </div>
+                <div>
+                    <div class="footer-heading">Платформа</div>
+                    <a href="tasks.html" class="footer-link">Все задачи</a>
+                    <a href="talents.html" class="footer-link">Работодатели</a>
+                    <a href="create-task.html" class="footer-link">Создать задачу</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Поддержка</div>
+                    <a href="help.html" class="footer-link">Центр помощи</a>
+                    <a href="help.html" class="footer-link">Правила сервиса</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Контакты</div>
+                    <a href="#" class="footer-link">Freelanceeee@gmail.com</a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script>
+        var user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!user || user.role !== 'admin') { alert('Доступ запрещён'); window.location.href = 'index2.html'; }
+
+        function loadAdmin() {
+            fetch('/api/stats').then(r => r.json()).then(function(s) {
+                document.getElementById('statUsers').textContent = s.totalUsers;
+                document.getElementById('statJobs').textContent = s.totalJobs;
+                document.getElementById('statApps').textContent = s.totalApplications;
+                document.getElementById('statBudget').textContent = Number(s.totalBudget).toLocaleString('ru') + ' ₽';
+            });
+
+            fetch('/api/applications').then(r => r.json()).then(function(apps) {
+                var content = document.getElementById('auditContent');
+                if (apps.length === 0) {
+                    content.innerHTML = '<span style="color:var(--muted);">Нет записей</span>';
+                } else {
+                    content.innerHTML = apps.slice(-10).reverse().map(function(a) {
+                        return '<div style="padding:6px 0; border-bottom:1px solid #f5f5f5; font-size:0.85rem;">' +
+                            '<strong>Отклик #' + a.id + '</strong> — ' + a.jobTitle + ' <span style="color:var(--muted);">(' + a.date + ')</span>' +
+                        '</div>';
+                    }).join('');
+                }
+            });
+
+            fetch('/api/users').then(r => r.json()).then(function(users) {
+                var tbody = document.getElementById('usersTable');
+                tbody.innerHTML = users.map(function(u) {
+                    var isSelf = user && user.id === u.id;
+                    var deleteBtn = isSelf
+                        ? '<button class="btn btn-sm btn-danger" disabled title="Нельзя удалить себя" style="opacity:0.4;cursor:not-allowed;">Удалить</button>'
+                        : '<button class="btn btn-sm btn-danger" onclick="deleteUser(' + u.id + ')">Удалить</button>';
+                    return '<tr id="row-' + u.id + '">' +
+                        '<td>' + u.id + '</td>' +
+                        '<td><input class="admin-edit-row" value="' + (u.name || '') + '" id="name-' + u.id + '" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.85rem;width:100%;"></td>' +
+                        '<td>' + u.email + '</td>' +
+                        '<td>' + u.role + '</td>' +
+                        '<td style="display:flex; gap:6px;">' +
+                            '<button class="btn btn-sm" onclick="saveUser(' + u.id + ')">Сохранить</button>' +
+                            deleteBtn +
+                        '</td></tr>';
+                }).join('');
+            });
+        }
+
+        function saveUser(id) {
+            var name = document.getElementById('name-' + id).value;
+            fetch('/api/users/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            }).then(r => r.json()).then(function(d) {
+                if (d.success) { alert('Сохранено'); loadAdmin(); }
+            });
+        }
+
+        function deleteUser(id) {
+            if (user && user.id === id) {
+                alert('Вы не можете удалить свой аккаунт!');
+                return;
+            }
+            if (!confirm('Удалить пользователя #' + id + '?')) return;
+            fetch('/api/users/' + id, { method: 'DELETE' }).then(r => r.json()).then(function(d) {
+                if (d.success) loadAdmin();
+            });
+        }
+
+        loadAdmin();
+    </script>
+</body>
+</html>

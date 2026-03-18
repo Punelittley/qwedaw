@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelance — Эстетика фриланса</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="index2.html" class="logo"><img src="logo.svg" alt="Freelance" style="height:30px;"></a>
+            <button class="burger-btn" aria-label="Меню"><span></span><span></span><span></span></button>
+            <nav class="nav">
+                <a href="index2.html" class="active">Главная</a>
+                <a href="tasks.html">Задачи</a>
+                <a href="talents.html">Работодатели</a>
+                <a href="create-task.html">Создать задачу</a>
+                <a href="help.html">Помощь</a>
+                <a href="profile.html">Профиль</a>
+                <a href="admin.html" class="admin-link">Админ</a>
+                <a href="auth.html" class="btn-nav">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Будущее<br>свободной работы.</h1>
+            <div class="hero-desc-wrapper">
+                <div class="hero-line"></div>
+                <p>Профессиональная экосистема, где идеи находят исполнителей, а талант — достойную оплату.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title">Манифест качества</h2>
+            <div class="slider-box">
+                <div class="slides" id="slides">
+                    <div class="slide"><h3>01 Безопасность</h3><p>Смарт-контракты защищают каждую сделку. Оплата переводится только после вашего финального «ОК».</p></div>
+                    <div class="slide"><h3>02 Тщательный отбор</h3><p>Мы верифицируем каждого специалиста через систему портфолио и нейронные сети оценки навыков.</p></div>
+                    <div class="slide"><h3>03 Честная среда</h3><p>Прозрачная репутация без накруток. Только реальные отзывы и выполненные в срок проекты.</p></div>
+                </div>
+                <div class="slider-dots">
+                    <button class="dot active" onclick="setSlide(0)"></button>
+                    <button class="dot" onclick="setSlide(1)"></button>
+                    <button class="dot" onclick="setSlide(2)"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title">Что мы предлагаем</h2>
+            <div class="info-grid">
+                <div class="info-item"><div class="info-header"><span class="info-num">01</span><h4>Для тех, кто ищет таланты</h4></div><p>Наша платформа дает компаниям доступ к глобальному разуму без бюрократии и лишних издержек.</p></div>
+                <div class="info-item"><div class="info-header"><span class="info-num">02</span><h4>Для тех, кто создает будущее</h4></div><p>Твой талант — это твоя свобода. Мы заботимся о том, чтобы твой труд был оценен по достоинству.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section style="border-bottom: none;">
+        <div class="container">
+            <h2 class="section-title">Библиотека задач</h2>
+            <input type="text" id="jobSearch" class="search-input" placeholder="Введите технологию или роль...">
+            <div id="jobContainer"></div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">Freelance</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Присоединяйтесь к настоящим профессионалам</p>
+
+                </div>
+                <div>
+                    <div class="footer-heading">Платформа</div>
+                    <a href="tasks.html" class="footer-link">Все задачи</a>
+                    <a href="talents.html" class="footer-link">Работодатели</a>
+                    <a href="create-task.html" class="footer-link">Создать задачу</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Поддержка</div>
+                    <a href="help.html" class="footer-link">Центр помощи</a>
+                    <a href="help.html" class="footer-link">Правила сервиса</a>
+                </div>
+                <div>
+                    <div class="footer-heading">Контакты</div>
+                    <a href="#" class="footer-link">Freelanceeee@gmail.com</a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script>
+        var currentSlide = 0;
+        var slides = document.getElementById('slides');
+        var dots = document.querySelectorAll('.dot');
+        function setSlide(idx) {
+            currentSlide = idx;
+            slides.style.transform = 'translateX(-' + (idx * 33.333) + '%)';
+            dots.forEach(function(d, i) { d.classList.toggle('active', i === idx); });
+        }
+        setInterval(function() { currentSlide = (currentSlide + 1) % 3; setSlide(currentSlide); }, 8000);
+
+        fetch('/api/jobs').then(r => r.json()).then(function(jobs) {
+            renderJobs(jobs);
+            document.getElementById('jobSearch').addEventListener('input', function(e) {
+                var val = e.target.value.toLowerCase();
+                renderJobs(jobs.filter(function(j) { return j.title.toLowerCase().includes(val) || j.category.toLowerCase().includes(val); }));
+            });
+        });
+
+        function renderJobs(list) {
+            document.getElementById('jobContainer').innerHTML = list.map(function(job) {
+                return '<div class="job-card"><div><span class="job-cat">' + job.category + '</span><a href="task_info.html?id=' + job.id + '" class="job-name">' + job.title + '</a><p class="job-desc">' + job.desc + '</p><div style="margin-top:15px;">' + (job.tags || []).map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('') + '</div></div><div class="job-right"><span class="job-price">' + Number(job.price).toLocaleString('ru') + ' ₽</span><a href="task_info.html?id=' + job.id + '" class="btn btn-sm">Подробнее</a></div></div>';
+            }).join('');
+        }
+    </script>
+</body>
+</html>
